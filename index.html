@@ -465,7 +465,7 @@ td{border-bottom:1px solid #edf0f8}
   <h1 data-i="signin"></h1><p data-i="signinSub"></p>
   <label for="pin" data-i="pin"></label>
   <input id="pin" type="password" inputmode="numeric" autocomplete="off">
-  <label class="rem"><input type="checkbox" id="rem"><span data-i="remember"></span></label>
+  <label class="rem"><input type="checkbox" id="rem" checked><span data-i="remember"></span></label>
   <div class="btns"><button class="btn pri" id="enter" data-i="enter"></button></div>
   <div id="lmsg" style="margin-top:10px;font-size:14px"></div>
 </div></div>
@@ -568,9 +568,7 @@ const F={
  baki:{fields:[['date','date','date'],['name','bname','text'],['amount','amount','number'],['reason','reason','textarea']]}
 };
 let cur='home',PIN='',prevLocked=true;
-let LAST_DAILY=null; /* latest edited cash summary: {date, data} */
-/* Which sheets allow only ONE entry per date. Set true/false per sheet. */
-/* Amounts at or above this ask "are the zeros correct?" before saving. Change the number if needed. */
+let LAST_DAILY=null;
 const BIG_AMOUNT=50000;
 const ONCE={daily:true,expense:false,cash:false,recovery:false,baki:false};
 T.bn.noNotes='এই তারিখের নোটওয়াইজ সংখ্যা সংরক্ষিত নেই।<br>শুধু মোট ক্যাশ নিচে দেখানো হয়েছে।';
@@ -585,13 +583,11 @@ T.bn.share='📤 শেয়ার করুন';T.en.share='📤 Share';
 T.bn.noShare='এই ব্রাউজারে সরাসরি শেয়ার চলে না, ছবিটি ডাউনলোড হয়েছে। গ্যালারি থেকে শেয়ার করুন।';
 T.en.noShare='Direct sharing is not supported here, so the image was downloaded. Share it from your gallery.';
 T.bn.shareFail='শেয়ার করা যায়নি।';T.en.shareFail='Could not share.';
-/* Single signature label — change the text here if you want e.g. 'মালিকের স্বাক্ষর' */
 T.bn.sig='স্বাক্ষর';T.en.sig='Signature';
 Object.assign(T.bn,{recent5:'সর্বশেষ ৫টি এন্ট্রি',allT:'সব এন্ট্রি',seeAll:'সব দেখুন',showLess:'কম দেখুন',search:'খুঁজুন…',editEntry:'এন্ট্রি বদলান',update:'আপডেট করুন',cancel:'বাতিল',delete:'ডিলিট',
   delAsk:'এই এন্ট্রিটি মুছে ফেলবেন? এটা আর ফেরত আনা যাবে না।',deleted:'এন্ট্রি মুছে ফেলা হয়েছে ✓',updated:'আপডেট হয়েছে ✓',stale:'এন্ট্রিটি অন্য কোথাও বদলে গেছে। তালিকা নতুন করে লোড করা হলো, আবার চেষ্টা করুন।'});
 Object.assign(T.en,{recent5:'Last 5 entries',allT:'All entries',seeAll:'See all',showLess:'Show less',search:'Search…',editEntry:'Edit entry',update:'Update',cancel:'Cancel',delete:'Delete',
   delAsk:'Delete this entry? This cannot be undone.',deleted:'Entry deleted ✓',updated:'Updated ✓',stale:'This entry was changed elsewhere. The list was reloaded, please try again.'});
-/* PIN confirmation for edit / delete */
 T.bn.pinAsk='নিশ্চিত করতে পিন দিন';T.en.pinAsk='Enter PIN to confirm';
 T.bn.pinGo='চালিয়ে যান';T.en.pinGo='Continue';
 T.bn.dupT='একই এন্ট্রি আগে আছে';T.en.dupT='Same entry already exists';
@@ -604,18 +600,14 @@ T.bn.bigOk='হ্যাঁ, ঠিক আছে';T.en.bigOk='Yes, it is correct
 T.bn.yMiss='গতকালের ক্যাশ হিসাব এখনো করা হয়নি';T.en.yMiss='Yesterday’s cash summary is not done yet';
 T.bn.capTot='টোটাল ক্যাশ';T.en.capTot='Total cash';
 T.bn.pinNeed='পিন দিন';T.en.pinNeed='Please enter the PIN';
-/* Offline notice */
 T.bn.offl='⚠️ ইন্টারনেট নেই। সংযোগ এলে আবার চেষ্টা করুন।';T.en.offl='⚠️ You are offline. Try again when connected.';
 T.bn.back='ইন্টারনেট ফিরেছে ✓';T.en.back='Back online ✓';
-/* Confirm before saving cash summary + date warnings */
 T.bn.cfTitle='সেভ করার আগে মিলিয়ে দেখুন';T.en.cfTitle='Check before saving';
 T.bn.cfOk='হ্যাঁ, সেভ করুন';T.en.cfOk='Yes, save';
 T.bn.dwFut='⚠️ ভবিষ্যতের তারিখ দিয়েছেন। ঠিক আছে তো?';T.en.dwFut='⚠️ This is a future date. Is that correct?';
 T.bn.dwOld='⚠️ এই তারিখ {n} দিন আগের। ঠিক আছে তো?';T.en.dwOld='⚠️ This date is {n} days ago. Is that correct?';
-/* Security + menu strings */
-Object.assign(T.bn,{remember:'এই ট্যাবে ৫ মিনিট মনে রাখুন',dMain:'প্রধান মেনু',tooMany:'অনেকবার ভুল পিন। {n} সেকেন্ড পরে চেষ্টা করুন।'});
-Object.assign(T.en,{remember:'Keep me signed in on this tab (5 min)',dMain:'Main menu',tooMany:'Too many wrong attempts. Try again in {n} seconds.'});
-/* Latest cash summary (always visible on Home) */
+Object.assign(T.bn,{remember:'এই ব্রাউজারে ১২ ঘণ্টা মনে রাখুন',dMain:'প্রধান মেনু',tooMany:'অনেকবার ভুল পিন। {n} সেকেন্ড পরে চেষ্টা করুন।'});
+Object.assign(T.en,{remember:'Keep me signed in on this browser (12 hours)',dMain:'Main menu',tooMany:'Too many wrong attempts. Try again in {n} seconds.'});
 Object.assign(T.bn,{latestCS:'সর্বশেষ ক্যাশ হিসাব',viewReport:'রিপোর্ট দেখুন',noCS:'এখনো কোনো ক্যাশ হিসাব করা হয়নি'});
 Object.assign(T.en,{latestCS:'Latest cash summary',viewReport:'View report',noCS:'No cash summary yet.'});
 function setOff(){const o=$('offline');if(!o)return;o.textContent=t('offl');o.hidden=navigator.onLine}
@@ -648,16 +640,11 @@ async function guardDate(){
   im.src=LOGO;
 })();
 
-/* ---------- API ----------
-   POST text/plain JSON: {action, pin, ...}
-   actions: login | add{sheet,data} | recent{sheet} | prev{date} | auto{date} | exists{sheet,date} | report{date} | list{sheet,limit}
-   Adjust this one function + the action names if your Apps Script differs. */
 async function call(act,data={}){
   const r=await fetch(APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:act,pin:PIN,...data})});
   return r.json();
 }
 
-/* ---------- Latest edited cash summary ---------- */
 async function getLatestDaily(){
   let rows=null;
   try{const r=await call('list',{sheet:'daily',limit:0});if(r&&r.ok!==false&&Array.isArray(r.rows))rows=r.rows}catch(e){}
@@ -678,7 +665,6 @@ async function getLatestDaily(){
   return {date:best.date,data:best.row};
 }
 
-/* ---------- i18n ---------- */
 function applyI18n(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -692,7 +678,6 @@ function applyI18n(){
   setOff();
 }
 
-/* ---------- Entry forms ---------- */
 function buildFields(keepDate){
   const cfg=F[cur];const box=$('fields');const oldDate=keepDate&&$('f_date')?$('f_date').value:today();
   if(cfg.custom){ buildDaily(oldDate); return; }
@@ -789,7 +774,6 @@ function setMsg(s,err){
   const m=$('msg');m.textContent=s;m.className=err?'err':'';
   if(s&&(err||s===t('saved')))toast(s,err);
 }
-/* live comma hint under amount fields */
 function numHint(e){
   const i=e.target;
   if(!i.matches||!i.matches('input[type=number]:not(.nq):not(.lk)'))return;
@@ -797,7 +781,6 @@ function numHint(e){
   if(!h||!h.classList.contains('nh')){h=document.createElement('div');h.className='nh';i.after(h)}
   const v=num(i.value);h.textContent=v?'৳ '+nf(v):'';
 }
-/* reason suggestions (from earlier entries) */
 const SUG={};
 async function loadSugg(){
   if(!(cur==='expense'||cur==='cash')||!$('f_note'))return;
@@ -818,7 +801,6 @@ async function loadSugg(){
   $('f_note').setAttribute('list','sg_note');
   $('f_note').setAttribute('autocomplete','off');
 }
-/* warn on old / future date */
 function dateWarn(){
   const el=$('f_date');if(!el)return;
   let w=$('dwarn');
@@ -830,7 +812,6 @@ function dateWarn(){
   }
   w.textContent=msg;w.hidden=!msg;
 }
-/* status dropdown used inside the edit popup */
 const STV=[['pending','st_pending'],['entry done','st_done'],['approved','st_approved']];
 function statusSel(i,k,cur0){
   const lc=String(cur0).toLowerCase();let found=false;
@@ -838,7 +819,6 @@ function statusSel(i,k,cur0){
   if(!found)opts=`<option value="${esc(cur0)}" selected>${esc(cur0)}</option>`+opts;
   return `<select id="e_${i}" data-k="${esc(k)}">${opts}</select>`;
 }
-/* duplicate entry check (same date + amount + reason) */
 async function findDup(data){
   if(!num(data.amount))return false;
   try{
@@ -854,7 +834,6 @@ async function findDup(data){
     });
   }catch(e){return false}
 }
-/* save: cash summary asks for confirmation first */
 function saveEntry(){
   const data=collect();
   if(!data.date){setMsg(t('needdate'),true);return}
@@ -896,7 +875,6 @@ async function doSave(){
     if(r&&r.duplicate){setMsg(t('dup'),true);return}
     if(r&&r.ok===false){setMsg(r.error||t('net'),true);b.disabled=false;return}
     delete SUG[cur];
-    /* refresh "latest edited cash summary" cache */
     if(cur==='daily'){
       try{
         const rep=await call('report',{date:data.date});
@@ -908,7 +886,6 @@ async function doSave(){
   }catch(e){setMsg(t('net'),true);b.disabled=false}
   finally{b.classList.remove('busy')}
 }
-/* ---------- Recent / all entries (edit & delete) ---------- */
 let showAll=false,rowsCache=[],canEdit=true,rq='',mAct=null;
 const hdr=k=>lang==='bn'?(HB[k]||k):k;
 function recTitle(n){
@@ -932,7 +909,6 @@ async function loadRecent(){
     renderRows();
   }catch(e){box.innerHTML=`<div class="empty"><span class="ei">⚠️</span>${t('net')}</div>`}
 }
-/* table cell: status as colored badge, everything else plain text */
 function cell(k,v){
   if(k==='Status'||k==='status'){
     const s=String(v||'').toLowerCase();
@@ -959,7 +935,6 @@ function closeModal(){$('modal').hidden=true;mAct=null;$('mok').classList.remove
 const origOf=o=>{const c={...o};delete c._row;return c};
 const findRow=id=>rowsCache.find(o=>String(o._row)===String(id));
 
-/* PIN is asked every time before edit / delete */
 const pinField=()=>`<label for="e_pin">${t('pinAsk')}</label><input id="e_pin" type="password" inputmode="numeric" autocomplete="off" style="text-align:center;letter-spacing:6px" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('mok').click()}">`;
 async function checkPin(){
   const v=($('e_pin')||{}).value||'';
@@ -1015,7 +990,6 @@ async function sendMut(act,payload,okMsg){
   }catch(e){toast(t('net'),true);b.classList.remove('busy');b.disabled=false}
 }
 
-/* ---------- Tabs ---------- */
 function showTab(k,optDate){
   cur=k;showAll=false;rq='';$('rq').value='';applyI18n();
   const isRep=k==='report',isHome=k==='home';
@@ -1037,7 +1011,6 @@ function showTab(k,optDate){
   window.scrollTo(0,0);
 }
 
-/* ---------- Report ---------- */
 function shiftDate(n){const d=new Date($('d').value||today());d.setDate(d.getDate()+n);$('d').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function longDate(s){try{return new Date(s+'T00:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})}catch(e){return s}}
 function weekDay(s){try{return new Date(s+'T00:00:00').toLocaleDateString(loc(),{weekday:'long'})}catch(e){return ''}}
@@ -1064,7 +1037,6 @@ function calcR(d){
   if(d.hand!=null||d['Cash In Hand']!=null){const h=pick(d,'hand','Cash In Hand');if(h)hand=h}
   return {prev,sale,ci,exp,out,cod,total,led,hand,diff:hand-led,rows};
 }
-/* Build the 600x600 report markup (no side effects) */
 function buildReportHTML(ds,d){
   const {prev,sale,ci,exp,out,cod,total,led,hand,diff,rows}=calcR(d);
   const ok=diff===0;
@@ -1089,7 +1061,6 @@ function buildReportHTML(ds,d){
    </div>
    <footer><span><b>Liz Fashion – AponBazaar</b> · ${t('tag')}</span><span>${t('gen')}: ${new Date().toLocaleString(loc(),{dateStyle:'medium',timeStyle:'short'})}</span></footer>`;
 }
-/* Draw into the Report tab */
 function drawReport(ds,d){
   const {hand,diff}=calcR(d);
   $('rep').innerHTML=buildReportHTML(ds,d);
@@ -1135,8 +1106,6 @@ async function download(){
   b0.classList.remove('busy');b0.disabled=false;
 }
 
-/* ---------- Home dashboard ---------- */
-/* number count-up animation */
 const bnD=s=>s.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 function countUp(el){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1191,7 +1160,6 @@ async function loadHome(){
 
   let html=head;
 
-  /* --- 1) Latest edited cash summary (always shown) --- */
   if(latest&&latest.data){
     const {sale,exp,led,hand,diff}=calcR(latest.data);
     const ok=diff===0,st=ok?'ok':diff>0?'ov':'sh';
@@ -1207,7 +1175,6 @@ async function loadHome(){
     html+=`<div class="hs none"><div><div class="lb">${t('noCS')}</div><div class="sb">${t('hNoneS')}</div></div><button class="btn pri" data-go="daily">${t('hGo')}</button></div>`;
   }
 
-  /* --- 2) Today's quick status if latest isn't today --- */
   if(latest&&latest.date!==ds){
     if(todayD){
       const {hand,diff}=calcR(todayD);
@@ -1228,15 +1195,22 @@ async function loadHome(){
   if(!latest||latest.date<yd)yestCheck();
 }
 
-/* ---------- Security: session, lockout, auto-lock ---------- */
-const LOCK_MS=5*60*1000, HIDE_MS=2*60*1000, SS_KEY='lf_s', LK='lf_f';
-let lastAct=Date.now(),_ts=0,hiddenAt=0;
-function bump(){lastAct=Date.now();touchSess()}
+/* ==================== SECURITY: 12-hour login, no auto-lock ==================== */
+const LOCK_MS = 12 * 60 * 60 * 1000;   /* 12 hours */
+const HIDE_MS = 0;                     /* no auto-lock on background */
+const SS_KEY = 'lf_s';                 /* persistent key in localStorage */
+const LK = 'lf_f';                     /* wrong-pin lockout */
+let lastAct = Date.now(), _ts = 0, hiddenAt = 0;
+
+function bump(){ lastAct = Date.now(); touchSess(); }
 function touchSess(){
-  if(!PIN||Date.now()-_ts<5000)return;_ts=Date.now();
-  try{const o=JSON.parse(sessionStorage.getItem(SS_KEY)||'null');if(o){o.t=Date.now();sessionStorage.setItem(SS_KEY,JSON.stringify(o))}}catch(e){}
+  if(!PIN || Date.now()-_ts < 60000) return;   /* update timestamp once per minute */
+  _ts = Date.now();
+  try{
+    const o = JSON.parse(localStorage.getItem(SS_KEY) || 'null');
+    if(o){ o.t = Date.now(); localStorage.setItem(SS_KEY, JSON.stringify(o)); }
+  }catch(e){}
 }
-/* wrong-PIN lockout: 5 wrong tries -> 60s, doubling each further 5 (max 30 min) */
 function lockLeft(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');return Math.max(0,(o.until||0)-Date.now())}catch(e){return 0}}
 function addFail(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');o.n=(o.n||0)+1;
   if(o.n%5===0)o.until=Date.now()+Math.min(30*60e3,60e3*Math.pow(2,o.n/5-1));
@@ -1245,34 +1219,47 @@ function clearFails(){try{localStorage.removeItem(LK)}catch(e){}}
 
 /* ---------- Login ---------- */
 async function login(auto){
-  const pin=auto||$('pin').value.trim();if(!pin)return;
-  if(!auto){const w=lockLeft();if(w>0){$('lmsg').textContent=t('tooMany').replace('{n}',nf(Math.ceil(w/1000)));return}}
-  const eb=$('enter');eb.disabled=true;eb.classList.add('busy');$('lmsg').textContent='';
+  const pin = auto || $('pin').value.trim();
+  if(!pin) return;
+  if(!auto){ const w = lockLeft(); if(w>0){ $('lmsg').textContent=t('tooMany').replace('{n}',nf(Math.ceil(w/1000))); return; } }
+  const eb = $('enter'); eb.disabled=true; eb.classList.add('busy'); $('lmsg').textContent='';
   try{
-    PIN=pin;const r=await call('login');
-    if(r&&r.ok===false){PIN='';if(!auto){addFail();$('lmsg').textContent=t('wrongpin');$('pin').value=''}}
-    else{
+    PIN = pin;
+    const r = await call('login');
+    if(r && r.ok===false){
+      PIN='';
+      if(!auto){ addFail(); $('lmsg').textContent=t('wrongpin'); $('pin').value=''; }
+    } else {
       clearFails();
-      try{localStorage.removeItem('pin');
-        if($('rem').checked)sessionStorage.setItem(SS_KEY,JSON.stringify({p:PIN,t:Date.now()}));else sessionStorage.removeItem(SS_KEY)}catch(e){}
-      bump();$('lock').hidden=true;$('app').hidden=false;$('logout').hidden=false;$('menub').hidden=false;$('pin').value='';$('d').value=today();showTab(cur);
+      try{
+        localStorage.removeItem('pin');
+        if($('rem').checked) localStorage.setItem(SS_KEY, JSON.stringify({p:PIN, t:Date.now()}));
+        else { localStorage.removeItem(SS_KEY); sessionStorage.removeItem(SS_KEY); }
+      }catch(e){}
+      bump();
+      $('lock').hidden=true; $('app').hidden=false;
+      $('logout').hidden=false; $('menub').hidden=false;
+      $('pin').value=''; $('d').value=today();
+      showTab(cur);
     }
-  }catch(e){PIN='';if(!auto)$('lmsg').textContent=t('net')}
-  eb.classList.remove('busy');eb.disabled=false;
+  }catch(e){
+    PIN='';
+    if(!auto) $('lmsg').textContent=t('net');
+  }
+  eb.classList.remove('busy'); eb.disabled=false;
 }
 function logout(){
-  PIN='';closeDrawer();
-  try{localStorage.removeItem('pin');sessionStorage.removeItem(SS_KEY)}catch(e){}
+  PIN=''; closeDrawer();
+  try{ localStorage.removeItem(SS_KEY); sessionStorage.removeItem(SS_KEY); }catch(e){}
   ['homebody','recent','fields'].forEach(i=>$(i).innerHTML='');
-  $('rep').innerHTML='';$('holder').hidden=true;rowsCache=[];LAST_DAILY=null;
-  $('app').hidden=true;$('logout').hidden=true;$('menub').hidden=true;$('lock').hidden=false;$('pin').value='';
+  $('rep').innerHTML=''; $('holder').hidden=true; rowsCache=[]; LAST_DAILY=null;
+  $('app').hidden=true; $('logout').hidden=true; $('menub').hidden=true;
+  $('lock').hidden=false; $('pin').value='';
 }
 
-/* ---------- Drawer ---------- */
 function openDrawer(){$('drawer').classList.add('open');$('dov').classList.add('show');$('menub').classList.add('on');$('menub').setAttribute('aria-expanded','true');$('drawer').setAttribute('aria-hidden','false')}
 function closeDrawer(){$('drawer').classList.remove('open');$('dov').classList.remove('show');$('menub').classList.remove('on');$('menub').setAttribute('aria-expanded','false');$('drawer').setAttribute('aria-hidden','true')}
 
-/* ---------- Events ---------- */
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('lang',lang)}catch(x){}
   applyI18n();
   if(!$('app').hidden){
@@ -1293,7 +1280,6 @@ $('homemain').addEventListener('click',e=>{
 });
 $('enter').onclick=()=>login();$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('logout').onclick=logout;
-/* drawer menu */
 $('menub').onclick=()=>$('drawer').classList.contains('open')?closeDrawer():openDrawer();
 $('dov').onclick=closeDrawer;$('dx').onclick=closeDrawer;
 $('dlock').onclick=()=>{closeDrawer();logout()};
@@ -1331,31 +1317,31 @@ $('fields').addEventListener('keydown',e=>{
   const i=list.indexOf(el);
   if(i>-1&&i<list.length-1)list[i+1].focus();else $('save').focus();
 });
-/* auto-lock after 5 minutes of inactivity, or 2 minutes in background */
+
+/* Only activity tracking — NO auto-lock on inactivity or background */
 ['pointerdown','keydown','touchstart','scroll'].forEach(ev=>window.addEventListener(ev,bump,{passive:true,capture:true}));
-function chkLock(){
-  if(!$('app').hidden&&Date.now()-lastAct>LOCK_MS){closeModal();logout();$('lmsg').textContent=t('alk')}
-}
-setInterval(chkLock,15000);
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
-  if(!$('app').hidden&&hiddenAt&&Date.now()-hiddenAt>HIDE_MS){closeModal();logout();$('lmsg').textContent=t('alk')}
-  hiddenAt=0;chkLock();
-});
+setInterval(()=>{ if(!$('app').hidden) touchSess(); }, 60000);
 window.addEventListener('offline',setOff);
 window.addEventListener('online',()=>{setOff();toast(t('back'))});
 applyI18n();
 
-/* Old versions saved the PIN permanently — wipe it. */
-try{localStorage.removeItem('pin')}catch(e){}
-/* Resume only if "remember" was ticked AND the tab was used in the last 5 minutes */
+/* Wipe old permanent PIN keys */
+try{ localStorage.removeItem('pin'); }catch(e){}
+
+/* Resume session: if within 12 hours, auto-login; else show lock */
 try{
-  const o=JSON.parse(sessionStorage.getItem(SS_KEY)||'null');
-  if(o&&o.p&&Date.now()-o.t<LOCK_MS)login(o.p);else sessionStorage.removeItem(SS_KEY);
+  const o = JSON.parse(localStorage.getItem(SS_KEY) || 'null')
+         || JSON.parse(sessionStorage.getItem(SS_KEY) || 'null');
+  if(o && o.p && Date.now() - o.t < LOCK_MS){
+    login(o.p);
+  } else {
+    localStorage.removeItem(SS_KEY);
+    sessionStorage.removeItem(SS_KEY);
+  }
 }catch(e){}
 
-/* ---------- PWA ---------- */
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+/* PWA */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
